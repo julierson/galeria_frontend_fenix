@@ -17,7 +17,7 @@ export class LoginService {
   private baseUrl: string;
 
   constructor(private http: Http) {
-      this.headers = new Headers({'Authorization': 'Basic ' + btoa('crmClient1:crmSuperSecret'),
+      this.headers = new Headers({'Authorization': 'Basic ' + btoa('grupoAWebClient2026:GpA#84mR6tK9vN2wQ5xJ'),
                                   'Content-type': 'application/x-www-form-urlencoded'});
       this.options = new RequestOptions({ headers : this.headers });
       this.baseUrl = environment.baseUrl;

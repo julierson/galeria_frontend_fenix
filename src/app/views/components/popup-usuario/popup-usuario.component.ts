@@ -64,15 +64,12 @@ export class PopUpUsuarioComponent implements OnInit {
       this.usuarioEmpresaService.listaUsuarioPorEmpresa(this.empresa.id).subscribe(res => {
         this.listaDados = []//Limpa coleção
 
-        this.listaDados.push({id: 0, username: 'crmadmin', password: '*******',  nickname: 'Administrador', 
-        perfil: null, idUsuario: 0, acessoApp: false, sisEmpresa: null});
-
           for( const dado of res){
               this.listaDados.push(
                 {
                   id: dado.usuarioEmpresaId.usuario.id, 
                   username: dado.usuarioEmpresaId.usuario.username,
-                  password: '*******',  
+                  password: '',  
                   nickname: dado.usuarioEmpresaId.usuario.nickname, 
                   perfil: null, idUsuario: 0, acessoApp: false, sisEmpresa: null
                 }

@@ -11,7 +11,13 @@ import { TranslateLoader, TranslateModule } from '@ngx-translate/core';
 import { HttpClient } from '@angular/common/http';
 
 import { TranslateHttpLoader } from '@ngx-translate/http-loader';
-import { HttpModule } from '@angular/http';
+import { Http, HttpModule, RequestOptions, XHRBackend } from '@angular/http';
+import { Router } from '@angular/router';
+import { AuthHttp } from './views/components/Seguranca/auth-http.service';
+
+export function authHttpFactory(backend: XHRBackend, options: RequestOptions, router: Router) {
+  return new AuthHttp(backend, options, router);
+}
 
 import { NgbModule} from '@ng-bootstrap/ng-bootstrap';
 
@@ -115,10 +121,17 @@ import {PopUpUsuarioModule } from './views/components/popup-usuario/popup-usuari
     MenuComponent,
     AcessoNegadoComponent,
   ],
-  providers: [{
-    provide: LocationStrategy,
-    useClass: HashLocationStrategy
-  }],
+  providers: [
+    {
+      provide: LocationStrategy,
+      useClass: HashLocationStrategy
+    },
+    {
+      provide: Http,
+      useFactory: authHttpFactory,
+      deps: [XHRBackend, RequestOptions, Router]
+    }
+  ],
   bootstrap: [ AppComponent ]
 })
 export class AppModule { }

@@ -7,9 +7,17 @@ import * as CryptoJS from 'crypto-js';
 
 export class CriptoService {
 
+  private derivarChave(token: any) {
+    return CryptoJS.SHA256(String(token || ''));
+  }
+
+  private derivarIv(token: any) {
+    return CryptoJS.MD5(String(token || ''));
+  }
+
   Criptografa(token: any, value: any) {
-    const key = CryptoJS.enc.Utf8.parse(token);
-    const iv = CryptoJS.enc.Utf8.parse(token);
+    const key = this.derivarChave(token);
+    const iv = this.derivarIv(token);
     const encrypted = CryptoJS.AES.encrypt(
       JSON.stringify(value), key, {
         keySize: 16,
@@ -21,9 +29,11 @@ export class CriptoService {
   }
 
   Descriptografa(token: any, value: any) {
-
-    const key = CryptoJS.enc.Utf8.parse(token);
-    const iv = CryptoJS.enc.Utf8.parse(token);
+    if (!value) {
+      return '';
+    }
+    const key = this.derivarChave(token);
+    const iv = this.derivarIv(token);
 
     return CryptoJS.AES.decrypt(
       value, key, {
