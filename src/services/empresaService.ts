@@ -3,6 +3,13 @@ import { api } from './api';
 export interface EmpresaOption {
   id: number;
   nome: string;
+  sisEmpresaId?: number | null;
+  sisEmpresaNome?: string | null;
+}
+
+export interface SisEmpresaOption {
+  id: number;
+  nome: string;
 }
 
 export const empresaService = {

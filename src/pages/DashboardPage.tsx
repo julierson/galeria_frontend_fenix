@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Images, Paperclip, Building2, Globe2, Loader2, Archive } from 'lucide-react';
 import { authService } from '../services/authService';
-import { empresaService, EmpresaOption } from '../services/empresaService';
+import { empresaService, EmpresaOption, SisEmpresaOption } from '../services/empresaService';
 import { BrandLogo } from '../components/BrandLogo';
 import { GaleriaPanel } from '../components/GaleriaPanel';
 import { GaleriaBackupPanel } from '../components/GaleriaBackupPanel';
@@ -22,7 +22,27 @@ export function DashboardPage() {
 
   const [empresas, setEmpresas] = useState<EmpresaOption[]>([]);
   const [loadingEmpresas, setLoadingEmpresas] = useState(true);
+  const [idSisEmpresa, setIdSisEmpresa] = useState<number | null>(null);
   const [idEmpresa, setIdEmpresa] = useState<number>(() => authService.getIdEmpresa());
+
+  const sisEmpresas = useMemo<SisEmpresaOption[]>(() => {
+    const map = new Map<number, string>();
+    for (const emp of empresas) {
+      if (emp.sisEmpresaId != null && !map.has(emp.sisEmpresaId)) {
+        map.set(emp.sisEmpresaId, emp.sisEmpresaNome || `Empresa #${emp.sisEmpresaId}`);
+      }
+    }
+    return Array.from(map.entries())
+      .map(([id, nome]) => ({ id, nome }))
+      .sort((a, b) => a.id - b.id);
+  }, [empresas]);
+
+  const subEmpresas = useMemo<EmpresaOption[]>(() => {
+    if (sisEmpresas.length === 0 || idSisEmpresa == null) {
+      return empresas;
+    }
+    return empresas.filter((e) => e.sisEmpresaId === idSisEmpresa);
+  }, [empresas, sisEmpresas.length, idSisEmpresa]);
 
   useEffect(() => {
     let active = true;
@@ -39,6 +59,7 @@ export function DashboardPage() {
 
         if (lista.length > 0) {
           const atual = lista.find((e) => e.id === idEmpresa) ?? lista[0];
+          setIdSisEmpresa(atual.sisEmpresaId ?? null);
           setIdEmpresa(atual.id);
           authService.setEmpresa(atual.id, atual.nome);
         }
@@ -54,9 +75,22 @@ export function DashboardPage() {
     };
   }, [user?.id]);
 
+  function handleChangeSisEmpresa(novoSisId: number) {
+    setIdSisEmpresa(novoSisId);
+    const filtradas = empresas.filter((e) => e.sisEmpresaId === novoSisId);
+    if (filtradas.length > 0) {
+      const primeira = filtradas[0];
+      setIdEmpresa(primeira.id);
+      authService.setEmpresa(primeira.id, primeira.nome);
+    }
+  }
+
   function handleChangeEmpresa(novoId: number) {
     const emp = empresas.find((e) => e.id === novoId);
     setIdEmpresa(novoId);
+    if (emp?.sisEmpresaId != null) {
+      setIdSisEmpresa(emp.sisEmpresaId);
+    }
     authService.setEmpresa(novoId, emp?.nome);
   }
 
@@ -117,17 +151,35 @@ export function DashboardPage() {
                   <Loader2 className="h-3 w-3 animate-spin" /> Carregando...
                 </span>
               ) : empresas.length > 0 ? (
-                <select
-                  value={idEmpresa}
-                  onChange={(e) => handleChangeEmpresa(Number(e.target.value))}
-                  className="w-full sm:w-auto sm:max-w-64 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 sm:py-1 text-xs text-slate-100 focus:border-indigo-500 focus:outline-none cursor-pointer"
-                >
-                  {empresas.map((emp) => (
-                    <option key={emp.id} value={emp.id}>
-                      {emp.id} - {emp.nome}
-                    </option>
-                  ))}
-                </select>
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                  {sisEmpresas.length > 0 && (
+                    <select
+                      aria-label="Empresa"
+                      value={idSisEmpresa ?? ''}
+                      onChange={(e) => handleChangeSisEmpresa(Number(e.target.value))}
+                      className="w-full sm:w-auto sm:max-w-52 rounded-lg border border-indigo-500/40 bg-slate-900 px-2.5 py-1.5 sm:py-1 text-xs text-slate-100 focus:border-indigo-500 focus:outline-none cursor-pointer"
+                    >
+                      {sisEmpresas.map((sis) => (
+                        <option key={sis.id} value={sis.id}>
+                          {sis.id} - {sis.nome}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+
+                  <select
+                    aria-label="Sub-Empresa"
+                    value={idEmpresa}
+                    onChange={(e) => handleChangeEmpresa(Number(e.target.value))}
+                    className="w-full sm:w-auto sm:max-w-56 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 sm:py-1 text-xs text-slate-100 focus:border-indigo-500 focus:outline-none cursor-pointer"
+                  >
+                    {subEmpresas.map((emp) => (
+                      <option key={emp.id} value={emp.id}>
+                        {emp.id} - {emp.nome}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               ) : (
                 <span className="text-xs text-slate-400">Empresa #{idEmpresa}</span>
               )
