@@ -80,15 +80,18 @@ export function GaleriaBackupPanel({ idEmpresa, modoGeral }: GaleriaBackupPanelP
   async function handleDownload(nome: string) {
     setDownloadingName(nome);
     try {
-      const { data } = await api.get<Blob>(`/api/galeria/backup/download/${encodeURIComponent(nome)}`, {
-        responseType: 'blob',
-      });
-      const url = URL.createObjectURL(data);
+      const { data } = await api.post<{ ticket: string }>(`/api/galeria/backup/ticket/${encodeURIComponent(nome)}`);
+      const base = (api.defaults.baseURL || '').replace(/\/$/, '');
+      const url = `${base}/api/galeria/backup/download-ticket/${encodeURIComponent(data.ticket)}`;
       const a = document.createElement('a');
       a.href = url;
       a.download = nome;
+      document.body.appendChild(a);
       a.click();
-      URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+    } catch (err) {
+      console.error('Erro ao iniciar download do backup:', err);
+      alert('Não foi possível iniciar o download do backup.');
     } finally {
       setDownloadingName(null);
     }

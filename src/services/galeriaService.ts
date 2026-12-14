@@ -80,6 +80,7 @@ export const galeriaService = {
   async gerarBackup(tipo: TipoGaleria): Promise<Blob> {
     const { data } = await api.get<Blob>(`/api/galeria/${tipo}/backup`, {
       responseType: 'blob',
+      timeout: 0,
     });
     return data;
   },
